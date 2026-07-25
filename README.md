@@ -72,14 +72,69 @@ tests/
 - Standard terminal environment supporting curses (Linux, macOS, or WSL).
 - Network interface connected to the same LAN / subnet as the USR-TCP232-T24 module(s).
 
-### Running Unit Tests
-To run the automated protocol and serialization test suite:
+## Testing Guide
 
+### 1. Automated Unit Tests
+
+The repository includes a comprehensive unit test suite covering protocol binary packing/unpacking, bitmask codecs, dataclasses, CLI options, and network resolvers without requiring physical hardware.
+
+#### Run All Unit Tests
 ```bash
 python3 -m unittest discover -s tests
 ```
 
+#### Run Specific Test Modules
+```bash
+# Protocol parser & round-trip tests
+python3 -m unittest tests/test_protocol.py
+
+# Malformed packets & edge-case fallbacks
+python3 -m unittest tests/test_protocol_edge_cases.py
+
+# Data models & dictionary serialization
+python3 -m unittest tests/test_models.py
+
+# CLI argument parser & JSON pipelines
+python3 -m unittest tests/test_cli.py
+
+# Network helpers & target resolution
+python3 -m unittest tests/test_network.py
+```
+
+#### Run with `pytest` (Optional)
+```bash
+pytest tests/ -v
+```
+
 ---
+
+### 2. Manual & Live Hardware Testing
+
+When testing against live USR TCP232-T24 modules on a network:
+
+#### Non-Destructive Network Scan
+Verify UDP broadcast discovery without modifying device state:
+```bash
+./usr24.py -s
+# or specify host LAN IP if multihomed:
+./usr24.py -s 192.168.1.100
+```
+
+#### Read & Dump Module State
+Query a specific module by IP or MAC address and verify payload decoding:
+```bash
+./usr24.py --read 192.168.1.200
+./usr24.py --read D8:B0:4C:11:22:33 --json
+```
+
+#### Test Interactive TUI
+Launch the full-screen terminal interface to test window resizing, navigation, and modal dialogs:
+```bash
+./usr24.py
+```
+
+---
+
 
 ## Quick Start
 
