@@ -7,7 +7,7 @@ Copyright (c) Jonathan Hunter 2026. All rights reserved.
 
 ## Overview
 
-`usr24.py` is a standalone Python 3 utility and protocol specification implementation for discovering, reading, configuring, and cloning **USR TCP232-T24** (Firmware v5.3) serial-to-Ethernet modules over UDP (port 1500).
+`usr24.py` is a Python 3 utility and protocol specification implementation for discovering, reading, configuring, and cloning **USR TCP232-T24** (Firmware v5.3) serial-to-Ethernet modules over UDP (port 1500).
 
 It provides both a **full-screen interactive curses TUI** for graphical network administration and a **scriptable command-line interface (CLI)** supporting JSON data pipelines, batch operations, and raw packet frame inspection.
 
@@ -18,6 +18,30 @@ It provides both a **full-screen interactive curses TUI** for graphical network 
 
 ---
 
+## Architecture & Package Layout
+
+The project is structured as a modular Python package (`usr_t24`) with clean separation of data models, binary protocol codecs, socket network transport, TUI components, and CLI parsing:
+
+```text
+usr_t24/
+├── __init__.py         # Package exports (DeviceConfig, WorkMode, SerialFraming, discover_usr)
+├── models.py           # Dataclasses & IntEnums (DeviceConfig, WorkMode, Parity, SerialFraming)
+├── protocol.py         # Binary packet codecs using Python struct module
+├── network.py          # UDP transport & socket context manager
+├── cli.py              # Command-line interface parser & output formatters
+└── tui/
+    ├── __init__.py     # TUI package entry point
+    ├── app.py          # Main Curses application loop
+    ├── components.py   # BaseModal dialog component & curses color initializers
+    └── modals.py       # Edit input, option picker, password, framing & raw debug modals
+
+usr24.py                # Backward-compatible CLI entry point script
+PROTOCOL.md             # Complete byte-level UDP protocol specification
+tests/
+└── test_protocol.py    # Unit tests for bitmasks, structs, and round-trip serialization
+```
+
+---
 
 ## Features
 
@@ -34,20 +58,26 @@ It provides both a **full-screen interactive curses TUI** for graphical network 
   - Direct parameter writing by target IP or MAC address (`--write`).
   - Flexible JSON batch import and Unix pipeline piping (`--json`).
 
-- **Complete Protocol Specification**:
-  - Exact binary layout for 35-byte Discovery Response frames.
-  - Exact binary layout for 40-byte Write Command frames.
-  - Bitmask decoding for serial framing parameters and 24-bit baud rate fields.
+- **Protocol Specification**:
+  - See [PROTOCOL.md](PROTOCOL.md) for full binary frame structure and byte offset maps.
 
-- **Zero External Dependencies**: Built entirely using standard Python 3 standard libraries (`curses`, `socket`, `ipaddress`, `argparse`, `json`).
+- **Zero External Dependencies**: Built entirely using Python 3 standard libraries (`curses`, `socket`, `ipaddress`, `argparse`, `json`, `dataclasses`, `struct`).
 
 ---
 
-## Requirements
+## Requirements & Testing
 
-- Python 3.6 or higher.
+### Requirements
+- Python 3.7 or higher.
 - Standard terminal environment supporting curses (Linux, macOS, or WSL).
 - Network interface connected to the same LAN / subnet as the USR-TCP232-T24 module(s).
+
+### Running Unit Tests
+To run the automated protocol and serialization test suite:
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 ---
 
@@ -133,98 +163,9 @@ Update specific parameters on a device by target IP or MAC:
 
 ---
 
-## CLI Options Reference
-
-```text
-usage: usr24.py [-h] [-s] [-r [TARGET]] [-w [TARGET]] [--json [FILE]]
-                [--mac MAC] [--ip IP] [--subnet SUBNET] [--gateway GATEWAY]
-                [--local-port LOCAL_PORT] [--mode MODE] [--dest-ip DEST_IP]
-                [--dest-port DEST_PORT] [--baud BAUD] [--serial SERIAL]
-                [--password PASSWORD]
-                [host_ip]
-
-Options:
-  host_ip                Local host LAN IP address (autodetected if omitted)
-
-Actions:
-  -s, --scan             Scan LAN for USR modules and print results
-  -r, --read [TARGET]    Read & dump configuration of target IP or MAC address
-  -w, --write [TARGET]   Execute write operation to target IP or MAC address
-
-Input/Output Options:
-  --json [FILE]          JSON output for --read, or JSON file/stdin ('-') for --write
-
-Parameter Overrides:
-  --mac MAC              Target module MAC address (e.g. D8:B0:4C:11:22:33)
-  --ip IP                Set Module IP Address (e.g. 192.168.1.200)
-  --subnet SUBNET        Set Subnet Mask (e.g. 255.255.255.0)
-  --gateway GATEWAY      Set Default Gateway IP (e.g. 192.168.1.1)
-  --local-port PORT      Set Module Local Port (e.g. 8899)
-  --mode MODE            Set Work Mode ('TCP Server', 'TCP Client', 'UDP Server', 'UDP Client')
-  --dest-ip DEST_IP      Set Destination IP (e.g. 192.168.1.250)
-  --dest-port DEST_PORT  Set Destination Port (e.g. 8234)
-  --baud BAUD            Set Serial Baud Rate (e.g. 9600, 115200, 790000)
-  --serial SERIAL        Set Serial Format Framing (e.g. NONE/8/1, ODD/7/2)
-  --password PASSWORD    USR Write Password (default: 110415)
-```
-
----
-
 ## Protocol Specification
 
-### 1. Discovery Packet (UDP Port 1500)
-
-**Broadcast Request Payload (40 Bytes):**
-```hex
-FF 01 01 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-```
-
-**Discovery Response Packet (35 Bytes):**
-
-| Byte Offset | Field Name | Size | Description & Bitmask Logic |
-| :--- | :--- | :--- | :--- |
-| `00 .. 05` | MAC Address | 6 B | Big-endian MAC Address (`D8:B0:4C:11:22:33`) |
-| `06` | Module Version | 1 B | High nibble = Major, Low nibble = Minor (`0x53` $\rightarrow$ v5.3) |
-| `07 .. 10` | Destination IP | 4 B | Little-endian IPv4 Bytes (`FA.01.A8.C0` $\rightarrow$ `192.168.1.250`) |
-| `11 .. 12` | Destination Port | 2 B | Little-endian 16-bit Int (`data[11] \| (data[12] << 8)`) |
-| `13 .. 16` | Module IP | 4 B | Little-endian IPv4 Bytes (`C8.01.A8.C0` $\rightarrow$ `192.168.1.200`) |
-| `17 .. 18` | Module Local Port| 2 B | Little-endian 16-bit Int (`data[17] \| (data[18] << 8)`) |
-| `19 .. 22` | Gateway IP | 4 B | Little-endian IPv4 Bytes (`01.01.A8.C0` $\rightarrow$ `192.168.1.1`) |
-| `23` | Work Mode | 1 B | `3` = TCP Server (`0x03`), `1` = TCP Client (`0x01`), `2` = UDP Server (`0x02`), `0` = UDP Client (`0x00`) |
-| `24 .. 26` | Baud Rate | 3 B | 24-bit Little-endian Int (`data[24] \| (data[25]<<8) \| (data[26]<<16)`) |
-| `27` | Serial Framing | 1 B | Bitmask (`Bits[1..0]`: Data Bits - 5, `Bit[2]`: Stop Bits, `Bits[5..3]`: Parity) |
-| `28` | Flags / Reserved | 1 B | Mode extension byte (`0x00`) |
-| `29 .. 30` | Header Checksum | 2 B | Magic / Protocol Checksum (`0x01 0x84`) |
-| `31 .. 34` | Subnet Mask | 4 B | Little-endian IPv4 Bytes (`00.00.80.FF` $\rightarrow$ `255.128.0.0`) |
-
----
-
-### 2. Parameter Write Command Packet (40 Bytes over UDP Port 1500)
-
-| Byte Offset | Field Name | Size | Value / Source |
-| :--- | :--- | :--- | :--- |
-| `00 .. 05` | Target MAC Addr | 6 B | Target Device MAC Address |
-| `06 .. 11` | Security Password| 6 B | ASCII Security Password (default `"110415"` $\rightarrow$ `0x31 0x31 0x30 0x34 0x31 0x35`) |
-| `12 .. 39` | Parameter Payload| 28 B | Discovery response `data[7..34]` (omitting Version byte `6`) |
-
----
-
-### Serial Framing Bitmask Details (Byte 27)
-
-- **Data Bits** (`Bits 1..0`):
-  - `0x00`: 5 Data Bits
-  - `0x01`: 6 Data Bits
-  - `0x02`: 7 Data Bits
-  - `0x03`: 8 Data Bits
-- **Stop Bits** (`Bit 2`):
-  - `0`: 1 Stop Bit
-  - `1`: 2 Stop Bits
-- **Parity** (`Bits 5..3`):
-  - `0`: NONE (`0x00`)
-  - `1`: ODD (`0x01`)
-  - `3`: EVEN (`0x03`)
-  - `5`: MARK (`0x05`)
-  - `7`: SPACE (`0x07`)
+For full binary packet frame structure, byte offsets, and bitmask logic, refer to [PROTOCOL.md](PROTOCOL.md).
 
 ---
 
@@ -232,4 +173,3 @@ FF 01 01 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 
 - **Reverse Engineering**: This project is an independent clean-room implementation developed entirely via protocol analysis of network traffic. No confidential, proprietary, or vendor-supplied documentation/software from USR was used in its creation.
 - **Copyright**: Copyright (c) 2026 Jonathan Hunter. All rights reserved.
-
