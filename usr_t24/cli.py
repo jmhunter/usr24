@@ -3,7 +3,6 @@ USR TCP232-T24 Command-Line Interface (CLI) Entry Point
 """
 
 import argparse
-import curses
 import json
 import sys
 from typing import Dict, Any
@@ -16,7 +15,6 @@ from .network import (
     write_usr_config,
     is_mac_address,
 )
-from .tui import curses_tui_main
 
 
 def print_device_readout(dev: DeviceConfig):
@@ -162,6 +160,12 @@ Examples:
 
     else:
         try:
+            import curses
+            from .tui import curses_tui_main
             curses.wrapper(lambda stdscr: curses_tui_main(stdscr, local_ip_arg))
+        except ImportError:
+            print("[-] Error: The 'curses' library is required for interactive TUI mode.")
+            print("    On Windows, install it via: pip install windows-curses")
+            sys.exit(1)
         except KeyboardInterrupt:
             pass
