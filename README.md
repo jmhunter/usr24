@@ -22,21 +22,25 @@ The project is structured as a modular Python package (`usr_t24`) with clean sep
 
 ```text
 usr_t24/
-├── __init__.py         # Package exports (DeviceConfig, WorkMode, SerialFraming, discover_usr)
-├── models.py           # Dataclasses & IntEnums (DeviceConfig, WorkMode, Parity, SerialFraming)
-├── protocol.py         # Binary packet codecs using Python struct module
-├── network.py          # UDP transport & socket context manager
-├── cli.py              # Command-line interface parser & output formatters
+├── __init__.py                 # Package exports (DeviceConfig, WorkMode, SerialFraming, discover_usr)
+├── models.py                   # Dataclasses & IntEnums (DeviceConfig, WorkMode, Parity, SerialFraming)
+├── protocol.py                 # Binary packet codecs using Python struct module
+├── network.py                  # UDP transport & socket context manager
+├── cli.py                      # Command-line interface parser & output formatters
 └── tui/
-    ├── __init__.py     # TUI package entry point
-    ├── app.py          # Main Curses application loop
-    ├── components.py   # BaseModal dialog component & curses color initializers
-    └── modals.py       # Edit input, option picker, password, framing & raw debug modals
+    ├── __init__.py             # TUI package entry point
+    ├── app.py                  # Main Curses application loop
+    ├── components.py           # BaseModal dialog component & curses color initializers
+    └── modals.py               # Edit input, option picker, password, framing & raw debug modals
 
-usr24.py                # Backward-compatible CLI entry point script
-PROTOCOL.md             # Complete byte-level UDP protocol specification
+usr24.py                        # Backward-compatible CLI entry point script
+PROTOCOL.md                     # Complete byte-level UDP protocol specification
 tests/
-└── test_protocol.py    # Unit tests for bitmasks, structs, and round-trip serialization
+├── test_cli.py                 # CLI argument parser & JSON pipeline tests
+├── test_models.py              # Data model & dictionary serialization tests
+├── test_network.py             # Network helper & target resolver tests
+├── test_protocol.py            # Protocol parser & round-trip tests
+└── test_protocol_edge_cases.py # Malformed packet & edge-case fallback tests
 ```
 
 ---
@@ -56,15 +60,20 @@ tests/
   - Direct parameter writing by target IP or MAC address (`--write`).
   - Flexible JSON batch import and Unix pipeline piping (`--json`).
 
-- **Zero External Dependencies**: Built entirely using Python 3 standard libraries (`curses`, `socket`, `ipaddress`, `argparse`, `json`, `dataclasses`, `struct`).
+- **Protocol Specification**:
+  - Refer to [PROTOCOL.md](PROTOCOL.md) for complete binary frame layouts, byte offsets, and bitmask specifications.
+
+- **Zero External Dependencies for CLI**: 
+  - Non-interactive commands (`--scan`, `--read`, `--write`, `--json`) run with standard Python libraries (`socket`, `struct`, `ipaddress`, `argparse`, `json`, `dataclasses`).
+  - Interactive TUI mode uses Python's standard `curses` library (or `windows-curses` on Windows).
 
 ---
 
 ## Requirements
 
 - Python 3.7 or higher.
-- Standard terminal environment supporting curses (Linux, macOS, or WSL).
 - Network interface connected to the same LAN / subnet as the USR-TCP232-T24 module(s).
+- Standard terminal environment supporting `curses` (only required when running interactive TUI mode).
 
 ---
 
