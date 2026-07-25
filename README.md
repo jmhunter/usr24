@@ -14,8 +14,10 @@ It provides both a **full-screen interactive curses TUI** for graphical network 
 > [!IMPORTANT]
 > **Reverse Engineering Disclaimer**: This utility and protocol specification were independently reverse-engineered solely through black-box network packet analysis with the use of AI. No confidential information, source code, proprietary documentation, SDKs, or non-public technical specifications were requested or received from USR (Jinan USR IOT Technology Co., Ltd.). Therefore, this may not be a 100% accurate tool and no responsibility can be accepted for its use.
 
+![USR TCP232-T24 TUI Interface](screenshot.png)
 
 ---
+
 
 ## Features
 
