@@ -1,8 +1,5 @@
 # USR TCP232-T24 UDP Configuration Utility & Protocol Specification
 
-Written by Jonathan Hunter (2026)  
-Copyright (c) Jonathan Hunter 2026. All rights reserved.
-
 ---
 
 ## Overview
@@ -11,10 +8,11 @@ Copyright (c) Jonathan Hunter 2026. All rights reserved.
 
 It provides both a **full-screen interactive curses TUI** for graphical network administration and a **scriptable command-line interface (CLI)** supporting JSON data pipelines, batch operations, and raw packet frame inspection.
 
-> [!IMPORTANT]
-> **Reverse Engineering Disclaimer**: This utility and protocol specification were independently reverse-engineered solely through black-box network packet analysis with the use of AI. No confidential information, source code, proprietary documentation, SDKs, or non-public technical specifications were requested or received from USR (Jinan USR IOT Technology Co., Ltd.). Therefore, this may not be a 100% accurate tool and no responsibility can be accepted for its use.
-
 ![USR TCP232-T24 TUI Interface](screenshot.png)
+
+> [!Note]
+> **Disclaimer**: This utility was written (with liberal use of AI) to help me use the USR TCP232-T24 modules I had from my Linux desktop rather than needing to break out a Windows machine.
+> It works for me, but I'm not making any claims that it will behave correctly or work for your particular modules or on your machine. If you do have issues, of course feel free to submit a pull request with any fixes you might make!
 
 ---
 
@@ -65,76 +63,13 @@ tests/
 
 ---
 
-## Requirements & Testing
+## Requirements
 
-### Requirements
 - Python 3.7 or higher.
 - Standard terminal environment supporting curses (Linux, macOS, or WSL).
 - Network interface connected to the same LAN / subnet as the USR-TCP232-T24 module(s).
 
-## Testing Guide
-
-### 1. Automated Unit Tests
-
-The repository includes a comprehensive unit test suite covering protocol binary packing/unpacking, bitmask codecs, dataclasses, CLI options, and network resolvers without requiring physical hardware.
-
-#### Run All Unit Tests
-```bash
-python3 -m unittest discover -s tests
-```
-
-#### Run Specific Test Modules
-```bash
-# Protocol parser & round-trip tests
-python3 -m unittest tests/test_protocol.py
-
-# Malformed packets & edge-case fallbacks
-python3 -m unittest tests/test_protocol_edge_cases.py
-
-# Data models & dictionary serialization
-python3 -m unittest tests/test_models.py
-
-# CLI argument parser & JSON pipelines
-python3 -m unittest tests/test_cli.py
-
-# Network helpers & target resolution
-python3 -m unittest tests/test_network.py
-```
-
-#### Run with `pytest` (Optional)
-```bash
-pytest tests/ -v
-```
-
 ---
-
-### 2. Manual & Live Hardware Testing
-
-When testing against live USR TCP232-T24 modules on a network:
-
-#### Non-Destructive Network Scan
-Verify UDP broadcast discovery without modifying device state:
-```bash
-./usr24.py -s
-# or specify host LAN IP if multihomed:
-./usr24.py -s 192.168.1.100
-```
-
-#### Read & Dump Module State
-Query a specific module by IP or MAC address and verify payload decoding:
-```bash
-./usr24.py --read 192.168.1.200
-./usr24.py --read D8:B0:4C:11:22:33 --json
-```
-
-#### Test Interactive TUI
-Launch the full-screen terminal interface to test window resizing, navigation, and modal dialogs:
-```bash
-./usr24.py
-```
-
----
-
 
 ## Quick Start
 
@@ -214,6 +149,69 @@ Update specific parameters on a device by target IP or MAC:
 **Clone configuration between modules via pipeline:**
 ```bash
 ./usr24.py --read 192.168.1.200 --json | ./usr24.py --write D8:B0:4C:11:22:33 --json --ip 192.168.1.201
+```
+
+---
+
+## Testing Guide
+
+### 1. Automated Unit Tests
+
+The repository includes a comprehensive unit test suite covering protocol binary packing/unpacking, bitmask codecs, dataclasses, CLI options, and network resolvers without requiring physical hardware.
+
+#### Run All Unit Tests
+```bash
+python3 -m unittest discover -s tests
+```
+
+#### Run Specific Test Modules
+```bash
+# Protocol parser & round-trip tests
+python3 -m unittest tests/test_protocol.py
+
+# Malformed packets & edge-case fallbacks
+python3 -m unittest tests/test_protocol_edge_cases.py
+
+# Data models & dictionary serialization
+python3 -m unittest tests/test_models.py
+
+# CLI argument parser & JSON pipelines
+python3 -m unittest tests/test_cli.py
+
+# Network helpers & target resolution
+python3 -m unittest tests/test_network.py
+```
+
+#### Run with `pytest` (Optional)
+```bash
+pytest tests/ -v
+```
+
+---
+
+### 2. Manual & Live Hardware Testing
+
+When testing against live USR TCP232-T24 modules on a network:
+
+#### Non-Destructive Network Scan
+Verify UDP broadcast discovery without modifying device state:
+```bash
+./usr24.py -s
+# or specify host LAN IP if multihomed:
+./usr24.py -s 192.168.1.100
+```
+
+#### Read & Dump Module State
+Query a specific module by IP or MAC address and verify payload decoding:
+```bash
+./usr24.py --read 192.168.1.200
+./usr24.py --read D8:B0:4C:11:22:33 --json
+```
+
+#### Test Interactive TUI
+Launch the full-screen terminal interface to test window resizing, navigation, and modal dialogs:
+```bash
+./usr24.py
 ```
 
 ---
