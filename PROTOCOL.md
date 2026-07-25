@@ -1,8 +1,5 @@
 # USR TCP232-T24 Protocol Specification (Firmware v5.3)
 
-Written by Jonathan Hunter (2026)  
-Copyright (c) Jonathan Hunter 2026. All rights reserved.
-
 > [!IMPORTANT]
 > **Reverse Engineering Disclaimer**: This protocol specification was independently reverse-engineered solely through black-box network packet analysis with the use of AI. No confidential information, source code, proprietary documentation, SDKs, or non-public technical specifications were requested or received from USR (Jinan USR IOT Technology Co., Ltd.). Therefore, this document may not be 100% accurate and no responsibility can be accepted for its use.
 
