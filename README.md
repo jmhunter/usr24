@@ -1,10 +1,10 @@
-# USR TCP232-T24 UDP Configuration Utility & Protocol Specification
+# USR TCP232-T24 UDP Configuration Utility
 
 ---
 
 ## Overview
 
-`usr24.py` is a Python 3 utility and protocol specification implementation for discovering, reading, configuring, and cloning **USR TCP232-T24** (Firmware v5.3) serial-to-Ethernet modules over UDP (port 1500).
+`usr24.py` is a Python 3 utility and protocol specification implementation for discovering, reading, configuring, and cloning **USR TCP232-T24** serial-to-Ethernet modules over UDP (port 1500).
 
 It provides both a **full-screen interactive curses TUI** for graphical network administration and a **scriptable command-line interface (CLI)** supporting JSON data pipelines, batch operations, and raw packet frame inspection.
 
@@ -55,9 +55,6 @@ tests/
   - Configuration readout and JSON export (`--read`).
   - Direct parameter writing by target IP or MAC address (`--write`).
   - Flexible JSON batch import and Unix pipeline piping (`--json`).
-
-- **Protocol Specification**:
-  - See [PROTOCOL.md](PROTOCOL.md) for full binary frame structure and byte offset maps.
 
 - **Zero External Dependencies**: Built entirely using Python 3 standard libraries (`curses`, `socket`, `ipaddress`, `argparse`, `json`, `dataclasses`, `struct`).
 

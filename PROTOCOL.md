@@ -1,4 +1,9 @@
-# USR TCP232-T24 Protocol Specification (Firmware v5.3)
+# USR TCP232-T24 Protocol Specification
+
+As tested with firmware v5.3 and v4.14; other versions may differ
+
+---
+
 
 > [!IMPORTANT]
 > **Reverse Engineering Disclaimer**: This protocol specification was independently reverse-engineered solely through black-box network packet analysis with the use of AI. No confidential information, source code, proprietary documentation, SDKs, or non-public technical specifications were requested or received from USR (Jinan USR IOT Technology Co., Ltd.). Therefore, this document may not be 100% accurate and no responsibility can be accepted for its use.
