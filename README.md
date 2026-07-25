@@ -60,9 +60,6 @@ tests/
   - Direct parameter writing by target IP or MAC address (`--write`).
   - Flexible JSON batch import and Unix pipeline piping (`--json`).
 
-- **Protocol Specification**:
-  - Refer to [PROTOCOL.md](PROTOCOL.md) for complete binary frame layouts, byte offsets, and bitmask specifications.
-
 - **Zero External Dependencies for CLI**: 
   - Non-interactive commands (`--scan`, `--read`, `--write`, `--json`) run with standard Python libraries (`socket`, `struct`, `ipaddress`, `argparse`, `json`, `dataclasses`).
   - Interactive TUI mode uses Python's standard `curses` library (or `windows-curses` on Windows).
