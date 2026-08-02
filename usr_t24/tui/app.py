@@ -15,13 +15,12 @@ from .modals import (
     prompt_debug_modal,
 )
 from ..models import DeviceConfig, SerialFraming, WorkMode
-from ..network import discover_usr, write_usr_config, autodetect_local_ip
+from ..network import discover_usr, write_usr_config, autodetect_local_ip, resolve_network_target
 
 
-def curses_tui_main(stdscr, local_ip: Optional[str] = None):
+def curses_tui_main(stdscr, local_ip: Optional[str] = None, interface: Optional[str] = None):
     """Main Curses Graphical TUI Application Loop."""
-    if not local_ip:
-        local_ip = autodetect_local_ip()
+    local_ip, interface = resolve_network_target(local_ip, interface)
 
     curses.curs_set(0)
     init_curses_colors()
@@ -36,7 +35,7 @@ def curses_tui_main(stdscr, local_ip: Optional[str] = None):
     current_password = "110415"
 
     # Initial scan on startup
-    discovered = discover_usr(local_ip)
+    discovered = discover_usr(local_ip=local_ip, interface=interface)
     if discovered:
         devices = discovered
         selected_dev_idx = 0
@@ -60,15 +59,17 @@ def curses_tui_main(stdscr, local_ip: Optional[str] = None):
 
         # Header Title Bar
         try:
+            net_info = f"{interface} ({local_ip or 'no IP'})" if interface else (local_ip or "Auto")
             if w >= 85:
-                title_str = f" USR TCP232-T24 Config Utility | (c) Jonathan Hunter 2026 | Local: {local_ip} "
+                title_str = f" USR TCP232-T24 Config Utility | (c) Jonathan Hunter 2026 | Net: {net_info} "
             elif w >= 65:
-                title_str = f" USR T24 Config | (c) Jonathan Hunter 2026 | Local: {local_ip} "
+                title_str = f" USR T24 Config | (c) Jonathan Hunter 2026 | Net: {net_info} "
             else:
                 title_str = f" USR T24 Config | (c) Jonathan Hunter 2026 "
             stdscr.addstr(0, 0, title_str.center(w - 1, "="), curses.color_pair(1) | curses.A_BOLD)
         except curses.error:
             pass
+
 
         left_w = max(26, min(32, w // 3)) if w >= 60 else max(20, w // 3)
         right_w = max(10, w - left_w - 1)
@@ -157,7 +158,15 @@ def curses_tui_main(stdscr, local_ip: Optional[str] = None):
         form_win.noutrefresh()
         curses.doupdate()
 
-        key = stdscr.getch()
+
+
+        # User Input Handling
+
+        try:
+            key = stdscr.getch()
+        except KeyboardInterrupt:
+            break
+
         if key in [ord('q'), ord('Q')]:
             break
 
@@ -169,10 +178,11 @@ def curses_tui_main(stdscr, local_ip: Optional[str] = None):
             else:
                 status_msg = "Error: Please scan and select a device to inspect raw debug bytes."
 
+
         elif key in [ord('s'), ord('S')]:
             status_msg = "Scanning LAN for USR modules..."
             stdscr.refresh()
-            discovered = discover_usr(local_ip)
+            discovered = discover_usr(local_ip=local_ip, interface=interface)
             if discovered:
                 devices = discovered
                 selected_dev_idx = 0
@@ -267,7 +277,7 @@ def curses_tui_main(stdscr, local_ip: Optional[str] = None):
             status_msg = f"Transmitting write packet to {edited_params.module_ip}..."
             stdscr.refresh()
 
-            success = write_usr_config(local_ip, edited_params, password_str=current_password)
+            success = write_usr_config(local_ip=local_ip, device_info=edited_params, password_str=current_password, interface=interface)
             if success:
                 status_msg = f"SUCCESS: Configuration written to {edited_params.module_ip}!"
             else:

@@ -69,10 +69,34 @@ tests/
 ## Requirements
 
 - Python 3.7 or higher.
-- Network interface connected to the same LAN / subnet as the USR-TCP232-T24 module(s).
+- Network interface connected to the same LAN / L2 broadcast domain as the USR-TCP232-T24 module(s).
 - Standard terminal environment supporting `curses` (only required when running interactive TUI mode).
 
 ---
+
+### Firewall Configuration (UFW / Linux Firewall)
+
+If **UFW** (Uncomplicated Firewall) is enabled on your system (common on Ubuntu/Debian), incoming UDP discovery responses on port `1500` will be blocked by default. 
+
+To allow USR discovery responses through UFW, add an allow rule for **UDP port 1500**:
+
+#### 1. Allow on Any Interface:
+```bash
+sudo ufw allow 1500/udp
+```
+
+#### 2. Allow on a Specific Network Interface (e.g. `eth0` or `enp1s0`):
+```bash
+sudo ufw allow in on enp1s0 proto udp to any port 1500
+```
+
+#### 3. Allow from a Specific Subnet (e.g. `192.168.1.0/24`):
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 1500 proto udp
+```
+
+---
+
 
 ## Quick Start
 
@@ -84,11 +108,16 @@ Launch the interactive graphical terminal user interface:
 ./usr24.py
 ```
 
-*Optionally specify local host IP if multihomed:*
+*Optionally specify local host IP or network interface name (e.g. eth0, wlan0):*
 
 ```bash
 ./usr24.py 192.168.1.100
+./usr24.py eth0
+./usr24.py --interface eth0
 ```
+
+> [!Tip]
+> **Network Interface Selection**: You can specify a network interface directly (e.g., `-i eth0` or `./usr24.py eth0`) even if that interface does not have an IPv4 address assigned. On Linux, the utility uses `SO_BINDTODEVICE` to bind sockets directly to the specified interface for UDP broadcast and discovery.
 
 #### TUI Keyboard Shortcuts
 
@@ -110,9 +139,11 @@ Launch the interactive graphical terminal user interface:
 #### Scan LAN for Modules
 ```bash
 ./usr24.py -s
-# or
+# or specify host IP / interface
 ./usr24.py --scan 192.168.1.100
+./usr24.py --scan -i eth0
 ```
+
 
 #### Read & Dump Device Configuration
 Read and display a formatted configuration summary from a target IP or MAC address:

@@ -49,12 +49,23 @@ class TestCLI(unittest.TestCase):
             main_cli()
 
         self.assertTrue(mock_write.called)
-        args_passed = mock_write.call_args[0]
-        written_dev = args_passed[1]
+        call_kwargs = mock_write.call_args.kwargs
+        call_args = mock_write.call_args.args
+        written_dev = call_kwargs.get("device_info") if "device_info" in call_kwargs else call_args[1]
         self.assertEqual(written_dev.mac, "D8:B0:4C:11:22:33")
         self.assertEqual(written_dev.module_ip, "192.168.1.201")
         self.assertEqual(written_dev.baud_rate, 115200)
         self.assertEqual(str(written_dev.serial_format), "EVEN/8/1")
+
+    @patch("usr_t24.cli.discover_usr")
+    def test_cli_interface_scan(self, mock_discover):
+        mock_discover.return_value = []
+        test_args = ["usr24.py", "--scan", "-i", "eth0"]
+        with patch.object(sys, "argv", test_args):
+            main_cli()
+        mock_discover.assert_called_once()
+        self.assertEqual(mock_discover.call_args.kwargs.get("interface"), "eth0")
+
 
     def test_cli_missing_mac_exits(self):
         test_args = ["usr24.py", "--write"]
